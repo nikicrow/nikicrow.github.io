@@ -185,6 +185,46 @@ Detailed project description in markdown...
 
 ## Deployment
 
+### Email subscriptions (Brevo)
+
+The site has a subscription callout below every page. Set the public signup
+form URL in `frontend/src/data/newsletter.ts` to enable it. Until configured,
+the callout stays hidden. The button opens Brevo's hosted form; Brevo handles
+name/email collection, confirmation, subscriber storage, and unsubscribe links.
+No API key belongs in the frontend or this repository.
+
+1. In Brevo, open **Marketing > Forms > Sign-up > Create sign-up form** and
+   choose **Full page/embedded**. Add Email and a FIRSTNAME attribute field.
+2. Connect it to a dedicated **Blog and project updates** list. Choose
+   **Double confirmation email** and the default double opt-in template.
+3. Copy the public URL from **Share** into `newsletterFormUrl`, and save the
+   form. Test a signup and confirmation with an address you control.
+4. Deploy the site. Every production build generates a combined RSS feed at
+   `https://nikicrow.github.io/feed.xml` with blog and project detail links.
+5. In Brevo's **Integrations**, configure **RSS campaign** with that feed,
+   the dedicated subscriber list, and the RSS default email template. Include
+   titles, descriptions, links, and the unsubscribe footer. Verify the sender
+   and any domain authentication Brevo requests.
+6. Select automatic sending on a daily schedule in Australia/Sydney. Brevo
+   checks for new content on that schedule; delivery is not instantaneous.
+   Preview/test the template before activating and check the initial campaign
+   does not announce the historical archive. The free plan's 300 daily sends
+   include other emails such as signup confirmations; monitor this allowance.
+
+Draft blogs (`published: false`), draft projects (`draft: true`), and future
+publication dates are excluded from the feed. Blogs use `date`; projects use
+`completedDate`. For a new release with an older content/completion date, add
+`publishedDate: "YYYY-MM-DD"` using the actual release date. Keep that date and
+the slug/project ID stable after release to avoid repeat announcements. An edit
+alone does not change the feed's publication date. A future-dated item enters
+the feed only on a build after its date; publish/rebuild on the release day.
+
+Run `npm run test:feed` to check filtering, stable identifiers, XML escaping,
+and release dates. `npm run build` also validates the real content metadata.
+
+Provider setup references: [signup forms](https://help.brevo.com/hc/en-us/articles/208771869-Create-a-sign-up-form-in-Brevo)
+and [RSS campaigns](https://help.brevo.com/hc/en-us/articles/360013130059-RSS-Campaign-integration-Automatically-share-your-blog-posts-with-your-subscribers).
+
 This site is deployed on GitHub Pages via GitHub Actions. The workflow automatically builds and deploys when changes are pushed to the `main` branch.
 
 ## Troubleshooting

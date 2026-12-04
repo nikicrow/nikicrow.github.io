@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { Outlet, Link, useLocation } from 'react-router';
 import { LeafCursor } from './zine/LeafCursor';
 import { useKonami } from './zine/useKonami';
+import { Newsletter } from './Newsletter';
 
 function NikiLogo() {
   return (
@@ -116,6 +117,8 @@ export function Layout() {
         <main className="zine-page-fade">
           <Outlet />
         </main>
+
+        <Newsletter />
 
         {/* Footer */}
         <footer className="zine-footer" style={{
