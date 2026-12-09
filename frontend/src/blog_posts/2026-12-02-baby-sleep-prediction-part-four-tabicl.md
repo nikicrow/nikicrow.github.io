@@ -4,7 +4,7 @@ slug: "baby-sleep-prediction-tabicl"
 date: 2026-12-02
 category: AI
 excerpt: "TabICL learned from my baby data without retraining. Then I tried fine-tuning it on my new 64 GB Mac Studio. TLDR: It was probs a waste to buy the mac lol."
-published: false
+published: true
 tags:
   - parenting
   - baby-data
