@@ -16,14 +16,14 @@ tags:
 
 ## Background
 
-Over the last four posts in this series, we have been trying to beat XGBoost on the classic binary classification version of my baby data problem: **will my baby fall asleep in the next 30 or 60 minutes?** We tried [traditional tree models](/blog/predicting-baby-sleep-with-tree-models), [TypeSafe AI's Jev](/blog/baby-sleep-prediction-jev), [NVIDIA's Kumo Tabular](/blog/baby-sleep-prediction-kumo), and even [fine-tuned TabICL on a shiny new Mac Studio](/blog/baby-sleep-prediction-tabicl). Every single time, we learnt heaps — and every single time, we couldn't quite cleanly beat a well-fed tree model on a straightforward yes/no tabular task.
+Over the last four posts in this series, we have been trying to beat XGBoost on the classic binary classification version of my baby data problem: **will my baby fall asleep in the next 30 or 60 minutes?** We tried [traditional tree models](/blog/predicting-baby-sleep-with-tree-models), [TypeSafe AI's Jev](/blog/baby-sleep-prediction-jev), [NVIDIA's Kumo Tabular](/blog/baby-sleep-prediction-kumo), and even [fine-tuned TabICL on a shiny new Mac Studio](/blog/baby-sleep-prediction-tabicl). Every time, we learnt heaps — and every time, we couldn't quite cleanly beat a well-fed tree model on a straightforward yes/no tabular task. And it's kind of fair, system one models aren't really designed for this purpose.
 
 So I decided to change the problem to something much closer to the hairy, real-life decisions we actually solve at work. Instead of a single binary flag, what if we turn it into a **multiclass + timing** problem:
 
 - **What is the next thing for my baby?** A `nap`, a `nappy_change`, a `breastfeed`, or `play` (meaning no logged care event in the next 30 minutes).
-- **When will it happen?** Both how long until the next care event starts (`0–15 min`, `15–30 min`, `30–60 min`, or `>60 min`), and — if she is already mid-nap or mid-breastfeed — how many minutes remain in the current session (`0–5 min`, `5–15 min`, `15–30 min`, or `>30 min`).
+- **When will it happen?** Both how long until the next care event starts (`0–15 min`, `15–30 min`, `30–60 min`, or `>60 min`), and — if she is already mid-nap or mid-breastfeed — how many minutes remain in the current session (`0–5 min`, `5–15 min`, `15–30 min`, or `>30 min`). [Note: we had to make it which time will it be in because jev can only do Choice or Noul answers]
 
-To keep the comparison crystal clear this time, I dropped LightGBM, random forest, Kumo, and TabICL and made it a straight head-to-head: **XGBoost vs. Jev** — tree-based vs. decision model. I had high hopes that a messier, multi-part problem like this might finally be where Jev and System One models shine. Let's see what happened.
+To keep the comparison crystal clear this time, I dropped LightGBM, random forest, Kumo, and TabICL and made it a straight head-to-head: **XGBoost vs. Jev** — tree-based vs. decision model. I had high hopes that a messier, multi-part problem like this might finally be where Jev and System One models shine. Let's see what happened!
 
 ## The problem set up
 
