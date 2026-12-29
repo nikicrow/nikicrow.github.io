@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useParams, Link, Navigate, useViewTransitionState } from 'react-router';
 import { blogPosts } from '../data/blogPosts';
 import { Stamp } from '../components/zine/Stamp';
@@ -14,6 +15,19 @@ export function BlogPost() {
   const arriving = useViewTransitionState(`/blog/${slug}`);
   const leavingToList = useViewTransitionState('/blog');
   const titleName = arriving || leavingToList ? `post-title-${slug}` : undefined;
+
+  // Auto-resize any embedded interactive benchmark iframe when its content height changes.
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type !== 'baby-benchmark-height') return;
+      const nextHeight = Number(event.data.height);
+      if (!Number.isFinite(nextHeight) || nextHeight < 200 || nextHeight > 6000) return;
+      const frame = document.getElementById('baby-benchmark-chart') as HTMLIFrameElement | null;
+      if (frame) frame.style.height = `${Math.ceil(nextHeight) + 8}px`;
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [slug]);
 
   if (!post) return <Navigate to="/blog" replace />;
 
