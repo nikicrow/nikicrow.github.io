@@ -576,10 +576,16 @@
     document.getElementById("bench-matrix-host").innerHTML = html;
   }
 
-  function notifyHeight() {
-    if (window.parent !== window) {
-      window.parent.postMessage({ type: "baby-benchmark-height", height: document.documentElement.scrollHeight }, "*");
-    }
+  const shell = document.querySelector(".embed-shell");
+  let lastPostedHeight = 0;
+  let lastWidth = window.innerWidth;
+
+  function notifyHeight(force = false) {
+    if (window.parent === window || !shell) return;
+    const height = Math.ceil(shell.getBoundingClientRect().height);
+    if (!height || (!force && height === lastPostedHeight)) return;
+    lastPostedHeight = height;
+    window.parent.postMessage({ type: "baby-benchmark-height", height }, "*");
   }
 
   function renderAll() {
@@ -593,7 +599,17 @@
   }
 
   renderAll();
-  window.addEventListener("resize", () => { renderBarChart(); renderScatter(); notifyHeight(); });
+  window.addEventListener("load", () => notifyHeight(true));
+  if (typeof ResizeObserver !== "undefined" && shell) {
+    new ResizeObserver(() => notifyHeight()).observe(shell);
+  }
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    renderBarChart();
+    renderScatter();
+    notifyHeight();
+  });
 })();
 </script>
 

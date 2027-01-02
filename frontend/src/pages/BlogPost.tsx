@@ -19,6 +19,7 @@ export function BlogPost() {
   // Auto-resize any embedded interactive benchmark iframe when its content height changes.
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
       if (event.data?.type !== 'baby-benchmark-height') return;
       const nextHeight = Number(event.data.height);
       if (!Number.isFinite(nextHeight) || nextHeight < 200 || nextHeight > 6000) return;
